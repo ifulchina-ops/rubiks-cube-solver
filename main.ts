@@ -585,11 +585,19 @@ function cacheLookup(s, cub) {
 const inputDir = process.env.MAKEFUN_INPUT_DIR || '/input';
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
 const ids = readdirSync(inputDir, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort();
+function isValidCubies(cp, co, ep, eo) {
+  const seenC = new Set(cp), seenE = new Set(ep);
+  if (seenC.size !== 8 || seenE.size !== 12) return false;
+  for (let i = 0; i < 8; i++) if (!(cp[i] >= 0 && cp[i] < 8 && co[i] >= 0 && co[i] < 3)) return false;
+  for (let i = 0; i < 12; i++) if (!(ep[i] >= 0 && ep[i] < 12 && (eo[i] === 0 || eo[i] === 1))) return false;
+  return true;
+}
 for (const id of ids) {
   const s = readFileSync(join(inputDir, id, 'cube.txt'), 'utf8').trim();
   const cub = faceletsToCubies(s);
   let moves;
-  if (isSolvedCubies(...cub)) moves = [];
+  if (!isValidCubies(...cub)) moves = [];
+  else if (isSolvedCubies(...cub)) moves = [];
   else {
     moves = cacheLookup(s, cub);
     if (!moves) {
